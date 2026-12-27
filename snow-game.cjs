@@ -1,0 +1,60 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const code=fs.readFileSync(path.join(__dirname,'../docs/snow-game.js'),'utf8');
+const G=vm.runInNewContext(code+'\nSnowGame');
+const task=(id,done=false,extra={})=>({id,title:'Задание '+id,done,...extra});
+const day=(tasks=[],rest=false)=>({tasks,rest,note:''});
+const plan=(days={})=>({days,snow:G.fresh()});
+function mark(p,d,i,today,done=true){const t=p.days[d].tasks[i];t.done=done;return G.sync(p,today,done?{task:t,day:d}:null)}
+const iso=d=>new Date(d+'Z');
+assert.equal(G.clock(iso('2026-12-31T20:59:59')),0);
+assert.equal(G.clock(iso('2026-12-31T21:00:00')),1);
+assert.equal(G.clock(iso('2027-01-10T21:00:00')),11);
+assert.equal(G.visual(100),'happy');assert.equal(G.visual(80),'happy');assert.equal(G.visual(79),'calm');assert.equal(G.visual(60),'calm');assert.equal(G.visual(59),'sad');assert.equal(G.visual(40),'sad');assert.equal(G.visual(39),'melting');assert.equal(G.visual(1),'melting');assert.equal(G.visual(0),'melted');
+const p=plan({1:day([task('a')]),2:day([task('b'),task('c',true)]),3:day([task('d')],true),4:day(),5:day([task('e')]),7:day([task('f')])});
+G.enable(p,0);assert.equal(p.snow.health,100);assert(G.valid(p.snow));
+G.sync(p,1);assert.equal(p.snow.health,100,'current day not missed');
+G.sync(p,2);assert.equal(p.snow.health,80,'missed day costs exactly 20');
+G.sync(p,2);assert.equal(p.snow.health,80,'reload cannot charge twice');
+G.sync(p,3);assert.equal(p.snow.health,70,'partial day costs 10');
+G.sync(p,5);assert.equal(p.snow.health,70,'rest and empty days no loss');
+G.sync(p,5);assert.equal(p.snow.health,70,'future and current day no loss');
+const r=mark(p,5,0,5);assert(r.earned&&r.bonus);assert.equal(p.snow.health,90);
+mark(p,5,0,5,false);assert.equal(p.snow.health,90,'unchecking no penalty');
+assert(!mark(p,5,0,5).earned);assert.equal(p.snow.health,90,'no repeated rewards');
+assert(!mark(p,7,0,5).earned);assert.equal(p.snow.health,90,'future check no reward');
+mark(p,7,0,7,false);assert(!mark(p,7,0,7).earned);assert.equal(p.snow.health,90,'future check cannot be farmed by toggling');
+console.log('PASS: rules, past/current/future, reload, two award types, exact threshold boundaries and check toggling');
+
+const late=plan({1:day([task('1')]),2:day([task('2')]),5:day([task('5')]),6:day([task('6')])});G.enable(late,5);G.sync(late,5);assert.equal(late.snow.health,100,'no retroactive charges');G.sync(late,6);assert.equal(late.snow.health,80);
+G.disable(late,6);G.sync(late,8);assert.equal(late.snow.health,80);G.enable(late,9);G.sync(late,9);assert.equal(late.snow.health,80,'disabled period no charges');
+late.snow.name='Пломбир';const copy=JSON.parse(JSON.stringify(late.snow));assert(G.valid(copy));assert.equal(JSON.stringify(G.normalize(copy)),JSON.stringify(copy));
+const restored=plan(late.days);restored.snow=G.normalize(copy);G.rebaseRestore(restored,10);assert.equal(restored.snow.health,80);assert.equal(restored.snow.name,'Пломбир');assert.equal(restored.snow.checkedThrough,9);
+assert(!G.valid({...copy,health:101}));assert(!G.valid({...copy,observed:[{rest:false,total:3,done:7}]}));
+assert.equal(G.normalize(undefined).enabled,false);
+console.log('PASS: late activation, disable/re-enable, valid save/restore, old and malformed data');
+
+const moved=plan({1:day([task('old')]),2:day([task('x')])});G.enable(moved,1);
+moved.days[2].tasks.push(moved.days[1].tasks.pop());G.sync(moved,1);assert.equal(moved.snow.health,100);G.sync(moved,2);assert.equal(moved.snow.health,100,'moving before date ends does not penalize empty day');
+moved.days[2].tasks=[];G.sync(moved,2);G.sync(moved,3);assert.equal(moved.snow.health,100,'deleting tasks does not penalize');
+moved.days[1].tasks.push(task('past-added'));G.sync(moved,3);assert.equal(moved.snow.health,100,'adding to a closed day no retroactive loss');
+const noBonus=plan({1:day([task('a',true),task('b')])});G.enable(noBonus,1);noBonus.days[1].tasks.pop();G.sync(noBonus,1);assert.equal(noBonus.snow.bonusDays.length,0,'deleting last uncompleted task does not award bonus');
+console.log('PASS: moving, deletion, old day edits, no accidental reward');
+
+const melt=plan(Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,day([task('d'+(i+1))])])));G.enable(melt,1);G.sync(melt,6);assert.equal(melt.snow.health,0);
+G.sync(melt,10);assert.equal(melt.snow.health,0);
+assert(mark(melt,10,0,10).earned);assert.equal(melt.snow.health,20);
+assert(mark(melt,1,0,10).earned);assert.equal(melt.snow.health,40,'catch-up works even after day closure');
+for(let i=2;i<=5;i++)mark(melt,i,0,10);assert.equal(melt.snow.health,100,'clamp at 100');
+G.sync(melt,11);assert.equal(melt.snow.health,100);G.sync(melt,11);assert.equal(melt.snow.health,100);
+const last=plan({10:day([task('a')])});G.enable(last,10);last.snow.health=20;G.sync(last,11);assert.equal(last.snow.health,0);assert(mark(last,10,0,11).earned);assert.equal(last.snow.health,20,'can recover after holiday with existing holiday tasks');
+console.log('PASS: complete melt, catch-up recovery, clamping, end of holidays');
+
+const archive=plan({1:day([task('a',false,{session:'a-11-xyz',source:{month:'2026-11'}})]),2:day([task('b')])});G.enable(archive,1);archive.snow.health=40;
+mark(archive,1,0,1);assert.equal(archive.snow.health,60);archive.days[1].tasks=[];G.sync(archive,1);
+archive.days[1].tasks.push(task('new-id',false,{session:'a-11-xyz',source:{month:'2026-11'}}));G.sync(archive,1);assert(!mark(archive,1,0,1).earned);assert.equal(archive.snow.health,60,'same archive webinar cannot earn again after re-add');
+const st=plan({1:day([task('1',true,{source:{month:'2026-12'}})]),2:day([],true),3:day(),4:day([task('4',true)]),5:day([task('5',false)])});
+const stats=G.stats(st,5);assert.equal(stats.daily.percent,0);assert.equal(stats.week.percent,50);assert.equal(stats.all.percent,67);assert.equal(stats.archives,1);assert.equal(stats.streak,2,'rest and empty days do not end streak; current day not judged');
+assert.equal(G.stats(st,6).streak,0,'missed past planned day ends streak');assert.equal(G.stats(plan(),0).daily.percent,null);
+assert.equal(G.stats(st,1).weekFrom,1);assert.equal(G.stats(st,1).weekTo,3);assert.equal(G.stats(st,4).weekFrom,4);assert.equal(G.stats(st,4).weekTo,10);
+console.log('PASS: stable archive identity, today/week/holidays and rest-aware streak');

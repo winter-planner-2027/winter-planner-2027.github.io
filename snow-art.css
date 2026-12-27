@@ -1,0 +1,212 @@
+/* Original winter mascot. All movement is transform/opacity based. */
+.snow-character .snow-art{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:100%;
+  overflow:visible;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.snow-character{
+  --snow-art-x:1;
+  --snow-art-y:1;
+  --snow-art-tilt:0deg;
+  --snow-art-puddle-x:.48;
+  --snow-art-puddle-y:.58;
+}
+.snow-character .snow-art-pose{
+  transform-origin:140px 207px;
+  transform:scale(var(--snow-art-x),var(--snow-art-y)) rotate(var(--snow-art-tilt));
+  transition:transform 1s cubic-bezier(.2,.8,.25,1), opacity .65s ease;
+}
+.snow-character .snow-art-idle,.snow-character .snow-art-reaction{
+  transform-origin:140px 205px;
+}
+.snow-character .snow-art-eyes{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:snow-art-blink 7.6s ease-in-out infinite;
+}
+.snow-character .snow-art-left-arm{transform-origin:96px 146px}
+.snow-character .snow-art-right-arm{transform-origin:184px 145px}
+.snow-character .snow-art-left-arm,.snow-character .snow-art-right-arm{transition:transform .8s cubic-bezier(.2,.8,.25,1)}
+.snow-character .snow-art-scarf-tail{transform-origin:172px 126px;transition:transform .8s ease}
+.snow-character .snow-art-puddle{
+  transform-origin:140px 205px;
+  transform:scale(var(--snow-art-puddle-x),var(--snow-art-puddle-y));
+  transition:opacity .7s ease, transform .9s cubic-bezier(.2,.8,.25,1);
+}
+.snow-character .snow-art-remains{
+  transform-origin:140px 205px;
+  transform:translateY(-7px) scale(.92);
+  transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.25,1);
+}
+.snow-character .snow-art-mouth,.snow-character .snow-art-brows,.snow-character .snow-art-droplets,.snow-character .snow-art-blush,.snow-character .snow-art-ambient,.snow-character .snow-art-shadow{
+  transition:opacity .5s ease;
+}
+.snow-character[data-state="happy"] .snow-art-idle{
+  animation:snow-art-breathe 4.8s ease-in-out infinite;
+}
+.snow-character[data-state="happy"] .snow-art-right-arm{
+  animation:snow-art-wave 7s ease-in-out infinite;
+}
+.snow-character[data-state="happy"] .snow-art-sparkle-a{
+  animation:snow-art-glimmer 4.1s ease-in-out infinite;
+}
+.snow-character[data-state="happy"] .snow-art-sparkle-b{
+  animation:snow-art-glimmer 5.3s ease-in-out .75s infinite;
+}
+.snow-character[data-state="calm"]{
+  --snow-art-x:.99;
+  --snow-art-y:.95;
+}
+.snow-character[data-state="calm"] .snow-art-idle{
+  animation:snow-art-calm 6s ease-in-out infinite;
+}
+.snow-character[data-state="calm"] .snow-art-left-arm{transform:rotate(-8deg)}
+.snow-character[data-state="calm"] .snow-art-right-arm{transform:rotate(13deg)}
+.snow-character[data-state="calm"] .snow-art-mouth-happy,
+.snow-character[data-state="calm"] .snow-art-brows-happy{opacity:0}
+.snow-character[data-state="calm"] .snow-art-mouth-calm,
+.snow-character[data-state="calm"] .snow-art-brows-calm{opacity:1}
+.snow-character[data-state="calm"] .snow-art-blush{opacity:.82}
+.snow-character[data-state="sad"]{
+  --snow-art-x:.95;
+  --snow-art-y:.86;
+  --snow-art-tilt:-2deg;
+  --snow-art-puddle-x:.70;
+  --snow-art-puddle-y:.72;
+}
+.snow-character[data-state="sad"] .snow-art-puddle{opacity:.72}
+.snow-character[data-state="sad"] .snow-art-left-arm{transform:rotate(-25deg)}
+.snow-character[data-state="sad"] .snow-art-right-arm{transform:rotate(25deg)}
+.snow-character[data-state="sad"] .snow-art-mouth-happy,
+.snow-character[data-state="sad"] .snow-art-brows-happy,
+.snow-character[data-state="melting"] .snow-art-mouth-happy,
+.snow-character[data-state="melting"] .snow-art-brows-happy{opacity:0}
+.snow-character[data-state="sad"] .snow-art-mouth-sad,
+.snow-character[data-state="sad"] .snow-art-brows-sad,
+.snow-character[data-state="melting"] .snow-art-mouth-melting,
+.snow-character[data-state="melting"] .snow-art-brows-sad{opacity:1}
+.snow-character[data-state="sad"] .snow-art-droplets{opacity:.58}
+.snow-character[data-state="sad"] .snow-art-blush,
+.snow-character[data-state="sad"] .snow-art-ambient{opacity:.63}
+.snow-character[data-state="melting"]{
+  --snow-art-x:.80;
+  --snow-art-y:.58;
+  --snow-art-tilt:-4deg;
+  --snow-art-puddle-x:1.04;
+  --snow-art-puddle-y:.95;
+}
+.snow-character[data-state="melting"] .snow-art-puddle,
+.snow-character[data-state="melting"] .snow-art-droplets{opacity:1}
+.snow-character[data-state="melting"] .snow-art-left-arm{transform:rotate(-35deg)}
+.snow-character[data-state="melting"] .snow-art-right-arm{transform:rotate(35deg)}
+.snow-character[data-state="melting"] .snow-art-scarf-tail{transform:rotate(12deg)}
+.snow-character[data-state="melting"] .snow-art-blush,
+.snow-character[data-state="melting"] .snow-art-ambient{opacity:.40}
+.snow-character[data-state="melted"]{
+  --snow-art-x:.50;
+  --snow-art-y:.04;
+  --snow-art-tilt:-7deg;
+  --snow-art-puddle-x:1.12;
+  --snow-art-puddle-y:1.05;
+}
+.snow-character[data-state="melted"] .snow-art-pose{opacity:0}
+.snow-character[data-state="melted"] .snow-art-puddle{opacity:1}
+.snow-character[data-state="melted"] .snow-art-remains{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.snow-character[data-state="melted"] .snow-art-shadow{opacity:.35}
+.snow-character[data-state="melted"] .snow-art-ambient{opacity:.35}
+.snow-character[data-state="melted"] .snow-art-eyes{animation:none}
+.snow-character[data-reaction="tap"] .snow-art-reaction{
+  animation:snow-art-tap .58s cubic-bezier(.22,.75,.32,1) both;
+}
+.snow-character[data-reaction="reward"] .snow-art-reaction,
+.snow-character[data-reaction="celebrate"] .snow-art-reaction{
+  animation:snow-art-hop .85s cubic-bezier(.2,.7,.25,1) both;
+}
+.snow-character[data-reaction="reward"] .snow-art-cold-wave,
+.snow-character[data-reaction="celebrate"] .snow-art-cold-wave{
+  animation:snow-art-cold .82s ease-out both;
+}
+.snow-character[data-reaction="melt"] .snow-art-reaction{
+  animation:snow-art-soft-melt .8s ease-in-out both;
+}
+.snow-character[data-state="melted"][data-reaction="tap"] .snow-art-remains{
+  animation:snow-art-remains-tap .55s ease-out both;
+}
+.snow-character[data-reaction="celebrate"] .snow-art-burst{opacity:1}
+.snow-character[data-reaction="celebrate"] .snow-art-flake{
+  animation:snow-art-burst 1.24s cubic-bezier(.13,.74,.19,1) both;
+}
+.snow-character .snow-art-flake-1{--snow-art-bx:-83px;--snow-art-by:-62px;--snow-art-br:-45deg}
+.snow-character .snow-art-flake-2{--snow-art-bx:81px;--snow-art-by:-57px;--snow-art-br:35deg}
+.snow-character .snow-art-flake-3{--snow-art-bx:-24px;--snow-art-by:-83px;--snow-art-br:60deg}
+.snow-character .snow-art-flake-4{--snow-art-bx:41px;--snow-art-by:-81px;--snow-art-br:-55deg}
+.snow-character .snow-art-flake-5{--snow-art-bx:-100px;--snow-art-by:16px;--snow-art-br:55deg}
+.snow-character .snow-art-flake-6{--snow-art-bx:98px;--snow-art-by:12px;--snow-art-br:-75deg}
+@keyframes snow-art-blink{
+  0%,35%,39%,70%,74%,100%{transform:scaleY(1)}
+  37%,72%{transform:scaleY(.10)}
+}
+@keyframes snow-art-breathe{
+  0%,100%{transform:translateY(0) rotate(-.6deg)}
+  45%{transform:translateY(-3.2px) rotate(.6deg)}
+}
+@keyframes snow-art-calm{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-1.5px)}
+}
+@keyframes snow-art-wave{
+  0%,49%,72%,100%{transform:rotate(0)}
+  56%,66%{transform:rotate(-13deg)}
+  61%{transform:rotate(2deg)}
+}
+@keyframes snow-art-glimmer{
+  0%,100%{opacity:.75}
+  50%{opacity:.28}
+}
+@keyframes snow-art-tap{
+  0%,100%{transform:rotate(0) scale(1)}
+  26%{transform:rotate(-5deg) scale(1.02,.985)}
+  53%{transform:rotate(3deg) scale(.99,1.015)}
+  78%{transform:rotate(-1deg)}
+}
+@keyframes snow-art-hop{
+  0%,100%{transform:translateY(0) scale(1)}
+  22%{transform:translateY(0) scale(1.045,.94)}
+  52%{transform:translateY(-13px) scale(.98,1.035)}
+  77%{transform:translateY(0) scale(1.04,.965)}
+}
+@keyframes snow-art-cold{
+  0%{opacity:0;transform:translateY(8px)}
+  35%{opacity:.75}
+  100%{opacity:0;transform:translateY(-12px)}
+}
+@keyframes snow-art-soft-melt{
+  0%,100%{transform:scale(1)}
+  40%{transform:scale(1.035,.96)}
+}
+@keyframes snow-art-remains-tap{
+  0%,100%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-3px) rotate(2deg) scale(1.018)}
+}
+@keyframes snow-art-burst{
+  0%{opacity:0;transform:translate(0,0) rotate(0) scale(.2)}
+  12%{opacity:.95}
+  65%{opacity:.9}
+  100%{opacity:0;transform:translate(var(--snow-art-bx),var(--snow-art-by)) rotate(var(--snow-art-br)) scale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .snow-character .snow-art *{
+    animation:none!important;
+    transition:none!important;
+  }
+  .snow-character .snow-art-burst,
+  .snow-character .snow-art-cold-wave{opacity:0!important}
+}

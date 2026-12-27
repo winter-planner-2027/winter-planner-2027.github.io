@@ -1,0 +1,42 @@
+/* A compact seasonal companion, not a separate application. */
+.snow-panel{margin-top:16px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px;padding:20px;align-items:start}
+.snow-companion{min-width:0}.snow-panel-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.snow-panel-heading h2{font-size:1.28rem}.snow-season{font-size:.77rem;color:#53617c;padding:3px 8px;border-radius:20px;background:#edf2fe;font-weight:700;white-space:nowrap}
+.snow-scene{display:grid;grid-template-columns:minmax(110px,44%) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px;padding:8px 8px 6px 0;background:linear-gradient(130deg,#f3f7ff,#fff 60%);border-radius:18px}
+.snow-character{display:block;width:100%;aspect-ratio:280/230;position:relative;cursor:pointer;align-self:center;border-radius:16px;touch-action:manipulation}
+.snow-character:focus-visible{outline-offset:0}
+.snow-details{min-width:0;padding:5px 0}
+.snow-name-row{display:flex;align-items:center;gap:6px;min-height:30px}
+#snowName{font-size:1.12rem;overflow-wrap:anywhere;line-height:1.2}
+.snow-rename{min-width:32px;min-height:32px;padding:6px;border-radius:10px}
+.snow-rename i{width:17px;height:17px}
+.snow-health-label{display:flex;align-items:center;justify-content:space-between;font-size:.81rem;color:var(--muted);gap:3px;margin:6px 0 4px}
+.snow-health-label strong{color:var(--ink);font-size:.96rem}
+.snow-health-track,.snow-meter-track{height:8px;background:#e6ebf7;border-radius:10px;overflow:hidden}
+.snow-health-track span,.snow-meter-track span{height:100%;display:block;background:linear-gradient(90deg,#709cf9,#2456f6);border-radius:10px;width:0;transition:width .5s ease,background .5s ease}
+.snow-health-track[data-state="sad"] span,.snow-health-track[data-state="melting"] span{background:linear-gradient(90deg,#c59ae9,#a76ac8)}
+.snow-speech{font-size:.89rem;line-height:1.4;margin:8px 0 5px;min-height:2.5em;color:#3b466b;overflow-wrap:anywhere}
+#snowEnable,#snowDisable{font-size:.81rem;padding:8px 11px;min-height:36px}
+#snowDisable{color:#66718f;padding:4px 0}
+.snow-rules{font-size:.8rem;color:var(--muted);padding:4px 0 0}
+.snow-rules summary{cursor:pointer;font-weight:700;color:#53617c;padding:4px 0}
+.snow-rules p{padding:5px 0 0;line-height:1.55}
+.snow-paused{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 8px}.snow-paused p{color:var(--muted);font-size:.9rem}
+.snow-progress{border-left:1px solid var(--line);padding-left:22px;min-width:0}
+.snow-progress h3{font-size:1.12rem;margin:0 0 12px}
+.snow-meters{display:grid;gap:9px}
+.snow-meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.87rem;font-weight:700}
+.snow-meter strong{font-size:.92rem;color:var(--blue)}
+.snow-meter small{font-size:.78rem;color:var(--muted);display:block;margin-top:2px}
+.snow-meter-track{height:6px;margin-top:4px}
+.snow-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.snow-counts>div{background:#f4f6fd;border-radius:12px;padding:8px;text-align:center;min-width:0}
+.snow-counts strong{display:block;font-size:1.25rem;font-weight:800;line-height:1.2;color:var(--ink)}
+.snow-counts span{font-size:.78rem;display:block;color:var(--muted);line-height:1.3;overflow-wrap:anywhere;margin-top:4px}
+#snowDialog{max-width:min(470px,calc(100vw - 24px))}
+#snowDialog .modal-bottom{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:800px){.snow-panel{grid-template-columns:1fr;gap:14px;padding:16px}.snow-progress{padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}.snow-scene{grid-template-columns:minmax(0,40%) minmax(0,1fr)}.snow-character{max-width:220px;justify-self:center}}
+@media(max-width:390px){.snow-panel{padding:13px}.snow-scene{gap:4px;grid-template-columns:minmax(90px,40%) minmax(0,1fr)}.snow-counts{gap:4px}.snow-counts>div{padding:7px 4px}.snow-speech{font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){.snow-health-track span,.snow-meter-track span{transition:none}}
+
+.snow-character.snow-offscreen .snow-art *{animation-play-state:paused!important}

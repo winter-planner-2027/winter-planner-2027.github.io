@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6fe">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; media-src 'none'; manifest-src 'none'">
+  <meta name="description" content="Планер на январь 2027 для 10 и 11 классов. Добавляй вебинары «Сотки», ставь цели и отмечай свой прогресс.">
+  <title>Мой январь · Планер подготовки</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="snow-art.css">
+  <link rel="stylesheet" href="snow-panel.css">
+  <script defer src="schedule.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="pdf-fonts.js"></script>
+  <script defer src="plan-pdf.js"></script>
+  <script defer src="snow-game.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="plan-export.js"></script>
+  <script defer src="snow-ui.js"></script>
+</head>
+<body>
+<header><div class="top-inner">
+  <a class="brand" href="#plan" aria-label="Сотка. Мой план"><img src="mark.svg" alt="" width="34" height="34">сотка</a>
+  <nav aria-label="Разделы планера">
+    <button data-tab="plan" class="active" aria-current="page"><i data-icon="calendar"></i>План</button>
+    <button data-tab="goals"><i data-icon="target"></i>Цели</button>
+    <button data-tab="habits"><i data-icon="checkSquare"></i>Привычки</button>
+    <button data-tab="archive"><i data-icon="book"></i>Архив</button>
+    <button data-tab="review"><i data-icon="chart"></i>Итоги</button>
+  </nav>
+  <button class="help" id="help" aria-haspopup="dialog"><i data-icon="help"></i>Как пользоваться?</button>
+</div></header>
+<main class="shell">
+  <div id="storageError" role="alert" hidden>Не удалось сохранить изменения. Скачай копию перед выходом.</div>
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Мой январь <span>2027</span></h1>
+      <p>Планируй занятия и оставляй время на отдых.</p>
+      <button class="primary" data-pick aria-haspopup="dialog"><i data-icon="video"></i>Выбрать вебинары</button>
+    </div>
+    <div class="ice" aria-hidden="true"><i data-icon="snow"></i><i data-icon="snow"></i><i data-icon="snow"></i><i data-icon="snow"></i></div>
+    <img class="winter" width="1060" height="498" fetchpriority="high" src="winter.webp" alt="">
+  </section>
+  <noscript>Включи JavaScript в браузере, чтобы пользоваться планером.</noscript>
+  <section id="view-plan" class="view">
+    <div class="export-plan"><div><strong>Твой план всегда под рукой</strong><p class="fine">Скачай PDF или распечатай, чтобы заниматься даже без интернета.</p></div><div class="export-buttons"><button class="primary" id="pdfOpen"><i data-icon="book"></i>Скачать план в PDF</button><button class="secondary" id="printOpen">Распечатать план</button></div></div>
+    <div class="plan-grid">
+      <article class="card calendar-card">
+        <div class="card-title"><h2>Январь 2027</h2><span class="vacation"><i data-icon="snow"></i>Каникулы 1–10 янв.</span></div>
+        <div class="weekday-grid" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div class="calendar-grid" id="calendar" role="group" aria-label="Календарь на январь 2027"></div>
+        <div class="legend"><span><i class="dot task"></i>Есть задачи</span><span><i class="dot done"></i>Всё готово</span><span><i class="dot rest"></i>Отдых</span></div>
+      </article>
+      <article class="card day-card" id="dayCard">
+        <div class="day-top">
+          <h2 aria-live="polite"><span id="dayTitle"></span> <span id="dayPeriod"></span></h2>
+          <div class="arrows"><button id="prev" class="icon-btn" aria-label="Предыдущий день"><i data-icon="left"></i></button><button id="next" class="icon-btn" aria-label="Следующий день"><i data-icon="right"></i></button></div>
+        </div>
+        <div class="day-tools">
+          <div class="day-progress"><span id="dayProgressText"></span><div class="track"><div id="dayProgressBar"></div></div></div>
+          <label class="rest-toggle"><i data-icon="coffee"></i>День отдыха<input type="checkbox" role="switch" id="rest"></label>
+        </div>
+        <div id="taskList" class="task-list"></div>
+        <div class="task-actions"><button class="primary" id="addTask" aria-haspopup="dialog"><i data-icon="plus"></i>Своя задача</button><button class="secondary" data-pick aria-haspopup="dialog"><i data-icon="video"></i>Из расписания</button></div>
+        <label for="dayNote" class="note-label"><i data-icon="edit"></i>Заметка на день</label>
+        <textarea id="dayNote" autocomplete="off" rows="2" placeholder="Что важно не забыть?" maxlength="1000"></textarea>
+      </article>
+    </div>
+    <div class="summary-row">
+      <div class="stat"><i data-icon="checked"></i><div>Выполнено задач<strong id="totalDone">0 из 0</strong></div></div>
+      <div class="stat"><i data-icon="book"></i><div>Учебных дней<strong id="studyDays">0</strong></div></div>
+      <div class="stat"><i data-icon="coffee"></i><div>Дней отдыха<strong id="restDays">0</strong></div></div>
+    </div>
+    <section class="card snow-panel" id="snowPanel" aria-labelledby="snowHeading">
+      <div class="snow-companion">
+        <div class="snow-panel-heading"><h2 id="snowHeading">Спаси снеговичка</h2><span class="snow-season">1–10 января</span></div>
+        <div class="snow-scene" id="snowScene">
+          <button type="button" class="snow-character" id="snowCharacter" data-state="happy" data-reaction="none" aria-label="Поздороваться со снеговичком">
+          <svg class="snow-art" viewBox="0 0 280 230" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="snow-art-body" cx=".28" cy=".2" r=".92">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".54" stop-color="#f8fbff"/>
+      <stop offset=".82" stop-color="#e0eafa"/>
+      <stop offset="1" stop-color="#b9c9ed"/>
+    </radialGradient>
+    <radialGradient id="snow-art-head" cx=".30" cy=".20" r=".93">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".57" stop-color="#fbfdff"/>
+      <stop offset=".84" stop-color="#e4edfc"/>
+      <stop offset="1" stop-color="#c1d0f0"/>
+    </radialGradient>
+    <linearGradient id="snow-art-hat" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8197fd"/>
+      <stop offset=".5" stop-color="#4c67f6"/>
+      <stop offset="1" stop-color="#3442c5"/>
+    </linearGradient>
+    <linearGradient id="snow-art-brim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#a8b7ff"/>
+      <stop offset=".5" stop-color="#7186fa"/>
+      <stop offset="1" stop-color="#4159df"/>
+    </linearGradient>
+    <radialGradient id="snow-art-pom" cx=".28" cy=".22" r=".90">
+      <stop stop-color="#fff"/>
+      <stop offset=".57" stop-color="#e6ecff"/>
+      <stop offset="1" stop-color="#afc0fc"/>
+    </radialGradient>
+    <linearGradient id="snow-art-scarf" x1="0" y1="0" x2=".95" y2="1">
+      <stop stop-color="#ff988b"/>
+      <stop offset=".5" stop-color="#f46a83"/>
+      <stop offset="1" stop-color="#d94b79"/>
+    </linearGradient>
+    <linearGradient id="snow-art-scarf-tail" x1=".1" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fb8293"/>
+      <stop offset="1" stop-color="#d84975"/>
+    </linearGradient>
+    <linearGradient id="snow-art-carrot" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#ffc16b"/>
+      <stop offset=".48" stop-color="#ff914e"/>
+      <stop offset="1" stop-color="#ec694d"/>
+    </linearGradient>
+    <linearGradient id="snow-art-puddle" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#d6e8ff"/>
+      <stop offset="1" stop-color="#b8d5f8"/>
+    </linearGradient>
+    <radialGradient id="snow-art-cheek">
+      <stop stop-color="#ff9dac" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#ffb5be" stop-opacity="0"/>
+    </radialGradient>
+    <g id="snow-art-snowflake" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-8V8M-6.93-4 6.93 4M-6.93 4 6.93-4M-3-6 0-3 3-6M-3 6 0 3 3 6"/>
+    </g>
+  </defs>
+
+  <!-- Маленькая зимняя сцена: декор и мягкая тень. -->
+  <g class="snow-art-ambient" fill="none" stroke-linecap="round">
+    <g class="snow-art-sparkle snow-art-sparkle-a" stroke="#abc0fa" stroke-width="1.9">
+      <path d="M55 56v14m-7-7h14m-11-4 8 8m-8 0 8-8"/>
+    </g>
+    <g class="snow-art-sparkle snow-art-sparkle-b" stroke="#c6d5f7" stroke-width="1.9">
+      <path d="M223 83v14m-7-7h14m-11-4 8 8m-8 0 8-8"/>
+    </g>
+    <circle cx="75" cy="31" r="2.6" fill="#c6d6fc"/>
+    <circle cx="206" cy="49" r="2.8" fill="#b9cafa"/>
+    <circle cx="48" cy="123" r="2.3" fill="#d0def7"/>
+    <circle cx="233" cy="145" r="2.6" fill="#cfdef9"/>
+    <path d="M65 177h8m-4-4v8M214 167h10m-5-5v10" stroke="#c6d6f4" stroke-width="1.5"/>
+  </g>
+  <g class="snow-art-shadow">
+    <ellipse cx="140" cy="206" rx="76" ry="12" fill="#b6c8f2" opacity=".21"/>
+    <ellipse cx="140" cy="205" rx="56" ry="6.8" fill="#9db0e3" opacity=".19"/>
+  </g>
+  <g class="snow-art-puddle" opacity="0">
+    <path d="M63 202c5-7 26-8 38-9 12-1 16-6 33-5 16 0 29 4 44 5 15 1 36 2 40 8 6 11-27 19-64 20-40 1-98-4-91-19Z" fill="url(#snow-art-puddle)" stroke="#aac7f1" stroke-width="1.3"/>
+    <path d="M79 204c11-4 23-5 33-4m52 11c14 0 25-2 32-5" fill="none" stroke="#fff" stroke-opacity=".85" stroke-linecap="round" stroke-width="2.5"/>
+    <ellipse cx="222" cy="217" rx="6" ry="2.4" fill="#c6ddfc" stroke="#b6cff6" stroke-width=".8"/>
+    <ellipse cx="54" cy="217" rx="3.8" ry="1.8" fill="#c9ddfa"/>
+  </g>
+
+  <!-- Основной персонаж. Три вложенные группы разделяют плавное изменение
+       состояния, живую позу и короткую реакцию на действие пользователя. -->
+  <g class="snow-art-pose">
+    <g class="snow-art-idle">
+      <g class="snow-art-reaction">
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <g class="snow-art-left-arm">
+            <path d="M97 146c-13-3-28-13-37-28l-8-12m15 22-18-1m11-9 1-17" stroke="#6b6d9d" stroke-width="4.3"/>
+            <path d="M96 144c-15-5-25-14-36-28l-8-10" stroke="#a9adc9" stroke-width="1.3"/>
+          </g>
+          <g class="snow-art-right-arm">
+            <path d="M184 145c15-5 30-14 40-30l6-11m-13 22 17-2m-11-9-1-15" stroke="#6b6d9d" stroke-width="4.3"/>
+            <path d="M185 143c15-5 27-16 38-29l7-10" stroke="#a9adc9" stroke-width="1.3"/>
+          </g>
+        </g>
+
+        <path d="M83 171c0-30 25-51 57-51 31 0 57 21 57 51 0 28-23 42-57 42-35 0-57-14-57-42Z" fill="url(#snow-art-body)" stroke="#d3dff7" stroke-width="1.35"/>
+        <path d="M96 170c1-16 8-27 20-32" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="4" stroke-linecap="round"/>
+        <path d="M98 194c12 11 32 15 49 14 19 0 34-4 44-15" fill="none" stroke="#bacbed" stroke-opacity=".72" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="117" cy="190" rx="6.5" ry="3" fill="#d9e7fa" opacity=".8"/>
+        <g fill="#56649d">
+          <circle cx="140" cy="164" r="4.8"/>
+          <circle cx="140" cy="184" r="4.4"/>
+          <circle cx="138.8" cy="162.8" r="1.35" fill="#b4c3f6"/>
+          <circle cx="138.9" cy="182.8" r="1.2" fill="#b4c3f6"/>
+        </g>
+
+        <g class="snow-art-scarf-tail">
+          <path d="M160 124c10 2 20 1 28-1 3 15 13 27 17 42 1 4-2 8-7 10l-12 3c-3 0-5-2-6-5-2-13-10-28-19-40Z" fill="url(#snow-art-scarf-tail)" stroke="#e35a7b" stroke-width="1.2"/>
+          <path d="M172 133c7 12 13 25 15 37m-3-34c7 11 12 23 14 32" fill="none" stroke="#ffb1b8" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M183 174l2 5m5-7 2 6m5-9 2 6m4-8 2 5" stroke="#d54a73" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+
+        <path d="M94 87c1-25 21-45 47-45 27 0 47 20 47 47 0 28-21 45-47 45-27 0-48-17-47-47Z" fill="url(#snow-art-head)" stroke="#d3dff7" stroke-width="1.25"/>
+        <path d="M106 78c3-10 10-18 17-22" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".92"/>
+
+        <g class="snow-art-hat-piece">
+          <path d="M89 66c-1-15 2-31 13-42 9-9 23-14 37-14 15 0 28 5 38 14 11 11 16 25 14 40-25-5-61-5-102 2Z" fill="url(#snow-art-hat)" stroke="#3b52d8" stroke-width="1.25"/>
+          <path d="M107 53c0-15 7-30 20-39m-6 39c0-15 5-28 15-41m4 41c3-16 4-28 0-41m14 42c2-15 0-29-8-40m20 43c2-13-1-23-8-32" stroke="#baC5ff" stroke-width="1.5" stroke-opacity=".35" fill="none" stroke-linecap="round"/>
+          <path d="M93 57c26-7 67-8 94 0 5 1 8 4 8 10 0 6-4 10-10 9-31-5-59-5-91 1-5 1-10-2-11-8-1-5 2-10 10-12Z" fill="url(#snow-art-brim)" stroke="#5064dc" stroke-width="1.25"/>
+          <path d="M96 61c25-5 64-7 89-1" fill="none" stroke="#c6d1ff" stroke-width="2.2" stroke-linecap="round" opacity=".84"/>
+          <path d="M99 66v7m10-9v7m10-8v7m10-8v7m11-7v7m10-7v7m10-6v7m10-6v7m10-5v6" stroke="#dce4ff" stroke-opacity=".47" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M130 11c-2-4 1-9 6-10 3-1 6 0 8 3 3-1 6 1 7 4 4 0 6 3 5 6-1 3-4 5-7 5-1 4-5 5-8 3-4 2-7 0-8-3-4 1-7-2-6-5 0-2 1-3 3-3Z" fill="url(#snow-art-pom)" stroke="#b4c4fa" stroke-width="1.25"/>
+          <path d="M132 11c1-3 4-4 7-4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+
+        <g class="snow-art-blush">
+          <ellipse cx="113" cy="104" rx="12" ry="8" fill="url(#snow-art-cheek)"/>
+          <ellipse cx="166" cy="104" rx="12" ry="8" fill="url(#snow-art-cheek)"/>
+        </g>
+
+        <g fill="#25345e" class="snow-art-eyes">
+          <ellipse cx="121" cy="89.5" rx="5.15" ry="6.85"/>
+          <ellipse cx="159" cy="89.5" rx="5.15" ry="6.85"/>
+          <circle cx="119.6" cy="87.5" r="1.65" fill="#fff"/>
+          <circle cx="157.6" cy="87.5" r="1.65" fill="#fff"/>
+          <circle cx="122.6" cy="91.4" r=".8" fill="#9bb6ec"/>
+          <circle cx="160.6" cy="91.4" r=".8" fill="#9bb6ec"/>
+        </g>
+        <g class="snow-art-brows snow-art-brows-happy" stroke="#7d83b4" stroke-width="1.8" fill="none" stroke-linecap="round">
+          <path d="M115 80q6-5 11 0m28 0q5-5 11 0"/>
+        </g>
+        <g class="snow-art-brows snow-art-brows-calm" opacity="0" stroke="#7d83b4" stroke-width="1.7" fill="none" stroke-linecap="round">
+          <path d="M115 82q6-4 11-2m28 0q6-2 11 2"/>
+        </g>
+        <g class="snow-art-brows snow-art-brows-sad" opacity="0" stroke="#7782b1" stroke-width="1.85" fill="none" stroke-linecap="round">
+          <path d="M114 82q6-1 12-6m28 0q6 5 12 6"/>
+        </g>
+
+        <g class="snow-art-nose">
+          <path d="M138 94c1-3 4-4 8-3l19 8c3 2 3 4-1 5l-20 1c-6 1-9-5-6-11Z" fill="url(#snow-art-carrot)" stroke="#ec8250" stroke-width="1.1"/>
+          <path d="m148 94 2 4m5-1 2 3" fill="none" stroke="#d76a46" stroke-opacity=".75" stroke-linecap="round" stroke-width="1.2"/>
+          <path d="M140 95q7-3 12 1" fill="none" stroke="#ffd19b" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+
+        <g class="snow-art-mouth snow-art-mouth-happy" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M129 111q11 6 23 0c-2 9-7 13-12 13-6 0-10-5-11-13Z" fill="#37446b" stroke="#37446b" stroke-width="1"/>
+          <path d="M135 121q5-5 10 0-5 4-10 0Z" fill="#ff859d"/>
+          <path d="M132 113q8 3 17 0l-2 3q-7 2-13 0Z" fill="#fff" opacity=".9"/>
+        </g>
+        <path class="snow-art-mouth snow-art-mouth-calm" d="M132 115q8 4 16 0" fill="none" stroke="#37446b" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+        <path class="snow-art-mouth snow-art-mouth-sad" d="M132 119q8-10 16 0" fill="none" stroke="#52608c" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+        <path class="snow-art-mouth snow-art-mouth-melting" d="M133 120q7-6 14 0" fill="none" stroke="#52608c" stroke-width="2.6" stroke-linecap="round" opacity="0"/>
+
+        <path d="M93 124c0-6 5-9 10-7 24 11 55 12 83 0 5-2 9 2 10 7 1 6-2 10-8 12-31 10-65 10-89 1-5-2-6-7-6-13Z" fill="url(#snow-art-scarf)" stroke="#e35a7b" stroke-width="1.3"/>
+        <path d="M102 123c23 9 55 11 83 0" stroke="#ffc2be" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".82"/>
+        <path d="m110 126-1 10m11-7-1 10m13-9v11m13-11v11m12-11 1 10m11-12 2 9m10-12 2 7" stroke="#fdd4ce" stroke-width="1.7" stroke-linecap="round" opacity=".62"/>
+        <path d="M173 125q8-4 15 0 5 3 3 9-2 5-9 5-7 0-10-5-3-5 1-9Z" fill="#f98393" stroke="#df5478" stroke-width="1.1"/>
+        <path d="M175 127q7-3 11 2" stroke="#ffc4c0" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+
+        <g class="snow-art-droplets" opacity="0">
+          <path d="M99 108c0 0-5 7-5 10a5 5 0 0 0 10 0c0-3-5-10-5-10Z" fill="#b9d8fc" stroke="#a6c8ef" stroke-width="1.2"/>
+          <path d="M180 144c0 0-4 6-4 8a4 4 0 0 0 8 0c0-2-4-8-4-8Z" fill="#b9d8fc" stroke="#a6c8ef" stroke-width="1.1"/>
+          <path d="M97 116l-1 3m83 31-1 2" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- При полном таянии остаются только знакомые вещи снеговичка. -->
+  <g class="snow-art-remains" opacity="0">
+    <g transform="translate(134 183) rotate(-17)">
+      <path d="M-25 9c-9-3-13-1-16 4-4 6 3 12 9 10 18-6 38-5 54 1 6 2 14-1 13-8-1-4-7-9-13-8-13-5-31-5-47 1Z" fill="url(#snow-art-scarf)" stroke="#dc5a7a" stroke-width="1.5"/>
+      <path d="M20 14c9-1 19 2 25 7l13 8c4 3 1 8-3 9-4 1-6-1-9-3-11-9-21-9-29-10Z" fill="url(#snow-art-scarf-tail)" stroke="#da5076" stroke-width="1.2"/>
+      <path d="M-26 14q22-7 43-1m20 9 15 9M-21 13l1 7m10-9v7m11-6v7m10-6v7" stroke="#ffc8c1" stroke-opacity=".8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M48 34l-2 4m7-2-1 4m6-4v4" stroke="#d44d72" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(97 182) rotate(-23)">
+      <path d="M-28 9c-1-14 3-25 14-32 10-7 25-5 34 3C27-14 31-4 27 9Z" fill="url(#snow-art-hat)" stroke="#4058d9" stroke-width="1.2"/>
+      <path d="M-16 5c0-13 5-23 13-27m0 27c2-14 1-22-1-27m13 26c2-9-2-17-6-21m14 24c1-7-2-14-4-18" fill="none" stroke="#b7c5ff" stroke-width="1.5" stroke-opacity=".50" stroke-linecap="round"/>
+      <path d="M-30 6c15-6 40-6 59 0 3 1 5 4 4 8-1 4-4 6-8 5-20-4-34-4-53 0-4 1-7-2-7-6 0-3 1-5 5-7Z" fill="url(#snow-art-brim)" stroke="#5368de" stroke-width="1.2"/>
+      <path d="M-25 9q28-6 49 0" fill="none" stroke="#d8e1ff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="-5" cy="-25" r="8" fill="url(#snow-art-pom)" stroke="#b6c6fb" stroke-width="1.2"/>
+    </g>
+    <g transform="translate(175 185) rotate(21)">
+      <path d="M-7-7c3-3 7-2 12 0l21 8c3 2 2 4-2 5L4 7C-6 9-12 1-7-7Z" fill="url(#snow-art-carrot)" stroke="#ed8550" stroke-width="1.2"/>
+      <path d="M4-4 7 0m5-1 3 3" stroke="#d76a46" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M-6-5q4-3 10 0" stroke="#ffd29d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g class="snow-art-cold-wave" opacity="0" fill="none" stroke="#85a6fd" stroke-width="2" stroke-linecap="round">
+    <path d="M93 193Q51 181 49 148M187 193q42-12 45-45"/>
+  </g>
+
+  <!-- Короткий всплеск снежинок при завершении всего плана на день. -->
+  <g class="snow-art-burst" color="#7899f7" opacity="0">
+    <g transform="translate(140 101)"><g class="snow-art-flake snow-art-flake-1"><use href="#snow-art-snowflake" transform="scale(.95)"/></g></g>
+    <g transform="translate(140 101)"><g class="snow-art-flake snow-art-flake-2" color="#f89bae"><use href="#snow-art-snowflake" transform="scale(.80)"/></g></g>
+    <g transform="translate(140 101)"><g class="snow-art-flake snow-art-flake-3" color="#8c9ffd"><use href="#snow-art-snowflake" transform="scale(.70)"/></g></g>
+    <g transform="translate(140 101)"><g class="snow-art-flake snow-art-flake-4" color="#aabcf5"><use href="#snow-art-snowflake" transform="scale(.9)"/></g></g>
+    <g transform="translate(140 101)"><g class="snow-art-flake snow-art-flake-5" color="#f896b2"><use href="#snow-art-snowflake" transform="scale(.65)"/></g></g>
+    <g transform="translate(140 101)"><g class="snow-art-flake snow-art-flake-6"><use href="#snow-art-snowflake" transform="scale(.82)"/></g></g>
+  </g>
+</svg>
+
+          </button>
+          <div class="snow-details">
+            <div class="snow-name-row"><strong id="snowName">Снежок</strong><button class="text-btn snow-rename" id="snowSettings" aria-label="Изменить имя снеговичка" hidden><i data-icon="edit"></i></button></div>
+            <div class="snow-health-label"><span>Состояние</span><strong id="snowHealth">100%</strong></div>
+            <div class="snow-health-track" id="snowHealthTrack" role="progressbar" aria-label="Состояние снеговичка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="snowHealthBar"></span></div>
+            <p class="snow-speech" id="snowSpeech" role="status" aria-live="polite">Привет! Давай проведём каникулы вместе.</p>
+            <button type="button" class="primary compact" id="snowEnable">Подключить снеговичка</button>
+            <button type="button" class="text-btn" id="snowDisable" hidden>Отключить игру</button>
+          </div>
+        </div>
+        <div id="snowPaused" class="snow-paused" hidden><p>Игра на паузе. Состояние и имя сохранены.</p><button class="secondary compact" id="snowReenable">Включить снова</button></div>
+        <details class="snow-rules" id="snowRules"><summary>Как это работает?</summary><p>За впервые отмеченное задание — +10%, за полностью выполненный учебный день — ещё +10%. После окончания дня частично выполненный план — −10%, пропущенный — −20%. Отдых и пустые дни не уменьшают состояние. Игра учитывает дни 1–10 января по московскому времени, начиная с подключения. После каникул можно восстановить снеговичка, завершив оставшиеся задания.</p></details>
+      </div>
+      <div class="snow-progress">
+        <h3>Мой прогресс</h3>
+        <div class="snow-meters">
+          <div class="snow-meter"><div><span>Сегодня</span><strong id="snowToday">—</strong></div><div class="snow-meter-track"><span id="snowTodayBar"></span></div><small id="snowTodayCaption">Каникулы начнутся 1 января</small></div>
+          <div class="snow-meter"><div><span>Неделя</span><strong id="snowWeek">—</strong></div><div class="snow-meter-track"><span id="snowWeekBar"></span></div><small id="snowWeekCaption">1–3 января</small></div>
+          <div class="snow-meter"><div><span>Каникулы</span><strong id="snowAll">—</strong></div><div class="snow-meter-track"><span id="snowAllBar"></span></div><small id="snowAllCaption">1–10 января</small></div>
+        </div>
+        <div class="snow-counts">
+          <div><strong id="snowTasks">0</strong><span>Задач выполнено</span></div>
+          <div><strong id="snowArchives">0</strong><span>Вебинаров из архива</span></div>
+          <div><strong id="snowStreak">0</strong><span>Учебных дней подряд</span></div>
+        </div>
+      </div>
+    </section>
+  </section>
+<section id="view-goals" class="view" hidden><div class="section-head"><div><h2>Мои цели</h2><p>Определи желаемый результат и главные темы января.</p></div></div><div class="card"><div class="card-title"><h3>Предметы и баллы</h3><button class="secondary compact" id="addGoal">+ Предмет</button></div><div id="goalList" class="goal-list"></div></div><div class="card spaced"><h3>Три приоритета месяца</h3><div id="priorities" class="stack"></div></div><div class="card spaced"><h3>Комфортный ритм</h3><div class="two-fields"><label>Учебных дней в неделю<input type="number" min="0" max="7" id="rhythm" placeholder="Например, 4" inputmode="numeric"></label><label>Когда я отдыхаю<input id="restPlan" maxlength="200" placeholder="Например, воскресенье"></label></div></div></section>
+<section id="view-habits" class="view" hidden><div class="section-head"><div><h2>Мои привычки</h2><p>Отмечай маленькие шаги. Пропущенный день не обнуляет прогресс.</p></div><button class="secondary compact" id="addHabit">+ Привычка</button></div><div id="habitList" class="habit-list"></div><div class="card hint"><h3>Идеи для старта</h3><div class="suggestions"><button data-suggest="Повторить одну тему">Повторить одну тему</button><button data-suggest="Решить задания">Решить задания</button><button data-suggest="Разобрать ошибки">Разобрать ошибки</button><button data-suggest="Отдохнуть без чувства вины">Отдохнуть без чувства вины</button></div></div></section>
+<section id="view-archive" class="view" hidden>
+  <div class="section-head"><div><h2>Архив вебинаров</h2><p>Сентябрь — декабрь 2026. Выбирай только то, что хочется повторить на каникулах.</p></div></div>
+  <article class="card archive-card">
+    <div class="archive-filters">
+      <label>Месяц<select id="archiveMonth"><option value="">Все месяцы</option><option value="2026-09">Сентябрь</option><option value="2026-10">Октябрь</option><option value="2026-11">Ноябрь</option><option value="2026-12">Декабрь</option></select></label>
+      <label>Класс<select id="archiveGrade"><option value="">Все классы</option><option value="10">10 класс</option><option value="11">11 класс</option></select></label>
+      <label>Предмет<select id="archiveSubject"><option value="">Все предметы</option></select></label>
+      <label>Преподаватель<select id="archiveTeacher"><option value="">Все преподаватели</option></select></label>
+      <label>Тип занятия<select id="archiveType"><option value="">Все занятия</option><option value="theory">Теория</option><option value="practice">Практика</option></select></label>
+      <label>Поиск по названию<input id="archiveSearch" type="search" placeholder="Например, экономика" autocomplete="off"></label>
+    </div>
+    <div class="archive-controls"><label>Добавить в план на<select id="archiveDay"></select></label><div><p class="fine">Архив не считается задолженностью. Занятия появятся в плане только по твоему выбору.</p></div></div>
+    <p id="archiveAvailability" class="fine archive-notice"></p>
+    <p id="archiveCount" class="fine" role="status" aria-live="polite"></p>
+    <div id="archiveList" class="archive-list"></div><button id="archiveMore" class="secondary archive-more" hidden>Показать ещё</button>
+  </article>
+</section>
+<section id="view-review" class="view" hidden><div class="section-head"><div><h2>Итоги января</h2><p>Посмотри, что получилось и что хочется изменить.</p></div></div><article class="card"><h3>Мой прогресс за месяц</h3><div class="overview-grid"><div><strong id="reviewDone">0</strong><span>Выполнено задач</span></div><div><strong id="reviewHabit">0</strong><span>Отметки привычек</span></div><div><strong id="reviewRest">0</strong><span>Дни отдыха</span></div></div><div class="stack"><label>Что у меня получилось?<textarea data-reflection="success" rows="4" placeholder="Даже небольшие достижения имеют значение…" maxlength="2000"></textarea></label><label>Что было сложным?<textarea data-reflection="difficulty" rows="4" placeholder="Что мешало подготовке?" maxlength="2000"></textarea></label><label>Что изменю в феврале?<textarea data-reflection="next" rows="4" placeholder="Мои следующие шаги…" maxlength="2000"></textarea></label></div></article></section>
+<footer>
+  <div class="foot-status"><i data-icon="lock"></i><span id="saveStatus">План хранится только в этом браузере</span></div>
+  <div class="footer-actions"><button class="text-btn" id="export">Сохранить резервную копию</button><button class="text-btn" id="importBtn">Восстановить мой план</button><button class="text-btn" id="clearData">Очистить план</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+<p class="transfer-help fine">Чтобы перенести план на другое устройство или браузер, сохрани резервную копию, отправь себе файл и открой его через «Восстановить мой план». Изменения между устройствами не синхронизируются автоматически.</p>
+</footer></main>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="modal-top"><h2 id="pickTitle">Вебинары января</h2><button class="icon-btn" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="scroller" id="selectionBody">
+    <div class="grades" role="group" aria-label="Класс"><button data-grade="10">10 класс</button><button data-grade="11">11 класс</button></div>
+    <div class="selects">
+      <label>Предмет<select id="courseSubject"></select></label>
+      <label>Преподаватель<select id="teacher"></select></label>
+    </div>
+    <div class="selects type-selects"><label>Тип занятия<select id="pickType"><option value="">Все занятия</option><option value="theory">Теория</option><option value="practice">Практика</option></select></label><label>Теория без даты — в план на<select id="theoryDay"></select></label></div>
+    <p class="fine">Занятия с датой добавятся по расписанию. Для теории без точной даты выбери свой день. Даты открытия блоков указаны отдельно.</p>
+    <div class="pick-flags"><strong id="pickInfo"></strong><button class="text-btn" id="pickAll">Выбрать все</button></div>
+    <div id="options" role="group" aria-label="Занятия курса"></div>
+  </div>
+  <div class="modal-bottom"><button class="primary" id="addWebinars" disabled>Добавить в план</button><p class="warning" id="pickDateWarning" role="status" hidden>Некоторые выбранные блоки откроются позже выбранного дня. Сверь даты открытия.</p><p class="error" id="pickError" role="alert" hidden></p></div>
+</dialog>
+<dialog id="taskModal" aria-labelledby="taskHeading">
+  <div class="modal-top"><h2 id="taskHeading">Своя задача</h2><button class="icon-btn" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <form id="taskForm" class="scroller stack" autocomplete="off">
+    <label>Что планируешь сделать?<input id="taskTitle" autofocus placeholder="Решить пять заданий" maxlength="1000" required></label>
+    <label>Предмет <span class="muted"> · по желанию</span><input id="subject" placeholder="Например, математика" maxlength="60" list="subjects"></label>
+    <datalist id="subjects"></datalist>
+    <label>Тип задачи<select id="taskType"><option value="">Своя задача</option><option value="theory">Теория</option><option value="practice">Практика</option></select></label>
+    <label>День в плане<select id="taskDay"></select></label>
+    <p class="fine" id="sourceTime" hidden></p>
+    <div class="edit-actions"><button id="removeTask" type="button" class="danger" hidden>Удалить</button><button class="primary" id="submitTask" type="submit">Добавить</button></div>
+  </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guideHeading">
+  <div class="modal-top"><h2 id="guideHeading">Как пользоваться планером</h2><button data-close class="icon-btn" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="scroller">
+    <div class="guide-item"><i data-icon="video"></i><div><h3>Собери расписание</h3><p>Нажми «Выбрать вебинары». Укажи класс, предмет и преподавателя. Отметь занятия и нажми «Добавить в план». Они появятся в календаре по датам школы.</p></div></div>
+    <div class="guide-item"><i data-icon="calendar"></i><div><h3>Настрой день под себя</h3><p>Выбери дату и нажми «Своя задача». Если захочешь посмотреть запись позже, нажми на название занятия и поменяй день в плане.</p></div></div>
+    <div class="guide-item"><i data-icon="checked"></i><div><h3>Отмечай прогресс</h3><p>Ставь галочки рядом с выполненными задачами. В «Целях» укажи желаемые баллы, в «Привычках» отмечай занятия по дням. В конце месяца загляни в «Итоги».</p></div></div>
+    <div class="guide-item"><i data-icon="book"></i><div><h3>Повтори пропущенное</h3><p>Открой «Архив», найди нужное занятие и выбери дату просмотра в январе. Добавленные занятия можно перенести, удалить или отметить выполненными.</p></div></div>
+    <div class="guide-item"><i data-icon="snow"></i><div><h3>Познакомься со снеговичком</h3><p>В разделе «План» под календарём есть зимний помощник. Подключи его, придумай имя и отмечай выполненные задачи. Игру можно отключить в любой момент.</p></div></div>
+    <p class="privacy"><strong>План сохраняется в этом браузере.</strong> На общем устройстве его увидит тот, кто откроет тот же профиль. Для переноса на другое устройство нажми «Сохранить резервную копию» внизу страницы. Передай файл на другое устройство и нажми «Восстановить мой план». Автоматической синхронизации нет. Для занятий без интернета скачай PDF.</p>
+  </div>
+  <div class="modal-bottom"><button class="primary" id="tryPicker">Выбрать вебинары</button></div>
+</dialog>
+<dialog id="pdfDialog" aria-labelledby="pdfHeading">
+  <div class="modal-top"><h2 id="pdfHeading">План для занятий без интернета</h2><button class="icon-btn" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="scroller stack">
+    <label>Период<select id="pdfRange"><option value="holidays">Все каникулы · 1–10 января</option><option value="week">Одна неделя</option><option value="custom">Свой диапазон дат</option></select></label>
+    <div class="two-fields" id="pdfDates" hidden><label>С даты<select id="pdfStart"></select></label><label id="pdfEndLabel">По дату<select id="pdfEnd"></select></label></div>
+    <p id="pdfSummary" class="fine" role="status"></p><p id="pdfError" class="error" role="alert" hidden></p>
+  </div>
+  <div class="modal-bottom export-buttons"><button class="primary" id="pdfDownload">Скачать план в PDF</button><button class="secondary" id="pdfPrint">Распечатать план</button></div>
+</dialog>
+<dialog id="restoreDialog" aria-labelledby="restoreHeading">
+  <div class="modal-top"><h2 id="restoreHeading">Восстановить мой план</h2><button class="icon-btn" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="scroller stack"><p id="restoreFileName" class="fine"></p><p id="restoreSummary"></p><p class="warning">Твой текущий план будет полностью заменён содержимым файла. Если нужно, сначала сохрани резервную копию.</p><button id="restoreBackup" class="secondary">Сохранить резервную копию</button><p id="restoreError" class="error" role="alert" hidden></p></div>
+  <div class="modal-bottom export-buttons"><button class="secondary" data-close>Отмена</button><button class="primary" id="restoreConfirm">Заменить план</button></div>
+</dialog>
+<dialog id="snowDialog" aria-labelledby="snowDialogHeading">
+  <div class="modal-top"><h2 id="snowDialogHeading">Имя снеговичка</h2><button class="icon-btn" data-close aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="scroller stack"><label>Как его зовут?<input id="snowNameInput" maxlength="30" autocomplete="off" placeholder="Например, Снежок"></label><p class="fine">Имя можно поменять в любой момент.</p></div>
+  <div class="modal-bottom"><button class="secondary" data-close>Отмена</button><button type="button" class="primary" id="snowNameSave">Сохранить</button></div>
+</dialog>
+<div id="printSheet" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>
