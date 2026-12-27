@@ -312,3 +312,13 @@ dialog::backdrop{background:#09113364;backdrop-filter:blur(4px)}
  .print-empty{margin:2pt 0;font-size:9.5pt;color:#333}
  .print-snow{float:right;color:#9daac0;font-size:22pt;line-height:1;margin:0 0 0 8pt}
 }
+
+/* Quick task removal: separate touch target, pencil still opens the editor. */
+.task-item{gap:9px;padding-right:6px}
+.task-copy{min-width:0;padding-right:25px}
+.task-copy .edit-icon{right:4px}
+.task-delete{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;color:#7983a1}
+.task-delete svg{width:17px;height:17px}
+.task-delete:hover,.task-delete:focus-visible{background:#fff0f1;color:#be3333}
+.task-delete-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:5px 12px;border-radius:12px;background:var(--pale);color:var(--muted);font-size:.875rem;flex-wrap:wrap}
+.task-delete-undo .text-btn{min-height:44px;padding:0 8px;flex:none}

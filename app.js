@@ -173,6 +173,49 @@ function selectDay(d,reveal=false){
  if(reveal&&matchMedia('(max-width: 800px)').matches)$('dayCard').scrollIntoView({block:'nearest'});
 }
 function refresh(){renderDay();renderCalendar();renderStats()}
+// Quick removal keeps the latest deleted task available for undo in this tab.
+let deletedTask=null;
+function renderDeleteUndo(){
+ const list=$('taskList');
+ let panel=$('taskDeleteUndo');
+ if(!panel){panel=el('div','task-delete-undo');panel.id='taskDeleteUndo';list.after(panel);}
+ if(deletedTask&&deletedTask.plan!==state)deletedTask=null;
+ panel.hidden=!deletedTask;
+ panel.replaceChildren();
+ if(!deletedTask)return;
+ const text=el('span','','Занятие удалено · '+deletedTask.date+' января');
+ text.setAttribute('role','status');
+ const undo=el('button','text-btn','Вернуть');undo.type='button';undo.onclick=undoQuickDelete;
+ panel.append(text,undo);
+}
+function quickDelete(t,date){
+ const tasks=day(date,false).tasks,index=tasks.indexOf(t);
+ if(index<0)return false;
+ tasks.splice(index,1);
+ if(!persist()){
+  tasks.splice(index,0,t);
+  refresh();
+  return false;
+ }
+ deletedTask={plan:state,task:t,date,index};
+ refresh();
+ // Repeated clicks work without opening the task editor or a dialog.
+ const buttons=$('taskList').querySelectorAll('.task-delete');
+ (buttons[Math.min(index,buttons.length-1)]||$('taskDeleteUndo').querySelector('button'))?.focus({preventScroll:true});
+ return true;
+}
+function undoQuickDelete(){
+ const previous=deletedTask;
+ if(!previous||previous.plan!==state){deletedTask=null;renderDeleteUndo();return false;}
+ const {task,date,index}=previous;
+ const tasks=day(date).tasks;
+ if(tasks.length>=100){toast('На этот день уже добавлено 100 задач');return false;}
+ if(task.session&&bySession(canonicalSession(task.session))){deletedTask=null;renderDeleteUndo();toast('Это занятие уже в плане');return false;}
+ tasks.splice(Math.min(index,tasks.length),0,task);
+ if(!persist()){tasks.splice(tasks.indexOf(task),1);refresh();return false;}
+ deletedTask=null;selectDay(date);renderStats();toast('Занятие восстановлено');
+ return true;
+}
 function renderDay(){
  const d=day(selected,false),list=$('taskList');
  $('dayPeriod').textContent=dayOfWeek(selected);
@@ -203,8 +246,13 @@ function renderDay(){
   copy.append(el('span','task-name',t.title));
   if(s&&warning(s,t.grade))copy.append(el('small','warning',warning(s,t.grade)));
   const edit=el('i','edit-icon');edit.append(icon('edit'));copy.append(edit);
-  copy.onclick=()=>editTask(t);item.append(check,copy);list.append(item);
+  copy.onclick=()=>editTask(t);
+  const remove=el('button','task-delete');remove.type='button';
+  remove.title='Удалить из плана';remove.setAttribute('aria-label','Удалить из плана · '+t.title);
+  remove.append(icon('x'));remove.onclick=()=>quickDelete(t,selected);
+  item.append(check,copy,remove);list.append(item);
  }
+ renderDeleteUndo();
 }
 $('prev').onclick=()=>selectDay(selected-1);
 $('next').onclick=()=>selectDay(selected+1);
